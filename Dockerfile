@@ -15,7 +15,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # The trained bundle is gitignored, so train it into the image at build time.
-RUN PYTHONPATH=/app/src python -m cropwise.train
+RUN PYTHONPATH=.:src:/app:/app/src python -m cropwise.train
 
 EXPOSE 8000
 
