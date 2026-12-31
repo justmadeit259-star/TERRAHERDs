@@ -1,0 +1,22 @@
+.git
+.gitignore
+.venv
+.pytest_cache
+**/__pycache__
+*.py[cod]
+*.egg-info
+.env
+docs
+tests
+artifacts/model.joblib
+scripts/build_deck.py
+scripts/fetch_data.py
+
+# Local runtime state (round 13): never bake the local DB, WAL/SHM files,
+# rotating logs or backups into the image on a local `docker build`.
+cropwise.db
+*.db
+*.db-*
+*.log
+logs
+backups

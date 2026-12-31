@@ -1,0 +1,6 @@
+# Deployment files must stay LF even when checked out on Windows,
+# otherwise `sh scripts/start.sh` breaks in Git Bash / WSL / Docker contexts.
+*.sh text eol=lf
+Dockerfile text eol=lf
+Procfile text eol=lf
+render.yaml text eol=lf

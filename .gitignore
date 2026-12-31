@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+artifacts/*.joblib
+artifacts/*.pkl
+.env
+cropwise.db
+cropwise.db-journal
+cropwise.db-wal
+cropwise.db-shm
+*.db-wal
+*.db-shm
+.DS_Store
+
+# Round 13: local logs (stack traces, security events) and DB backups
+logs/
+backups/
+*.log

@@ -1,0 +1,31 @@
+# Core
+numpy>=2.0
+pandas>=2.2
+# 1.10.0 binaries are blocked by Windows Application Control on some machines.
+scikit-learn==1.9.1
+scipy>=1.13
+joblib>=1.4
+
+# API
+fastapi>=0.115
+uvicorn[standard]>=0.30
+# [email] installs email-validator, used by Pydantic EmailStr fields.
+pydantic[email]>=2.8
+
+# Auth / accounts
+passlib[bcrypt]>=1.7.4
+bcrypt>=4.0,<5
+PyJWT>=2.8
+python-dotenv>=1.0
+# Email OTP delivery was retired in round 9; SMTP uses the standard library
+# (smtplib) and no extra package is needed. `src/cropwise/mailer.py` stays for
+# legacy reference only.
+
+# Round 13: per-IP rate limiting (login/register 5/min)
+slowapi>=0.1.9
+
+# Dev / test
+pytest>=8.0
+httpx>=0.27
+# Dependency audit (not installed by default):
+#   pip install pip-audit && pip-audit -r requirements.txt

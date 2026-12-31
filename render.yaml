@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: cropwise
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeploy: true
+    envVars:
+      # Round 13: SECRET_KEY is required (32+ chars, no dev fallback). Render
+      # generates a random 256-bit base64 value once and keeps it across deploys.
+      - key: SECRET_KEY
+        generateValue: true
+      # Interactive docs stay disabled in production.
+      - key: DEBUG
+        value: "false"
+      # Render terminates TLS and forwards X-Forwarded-For / X-Forwarded-Proto:
+      # use the real client IP for rate limits and always mark cookies Secure.
+      - key: CROPWISE_TRUST_PROXY
+        value: "1"
+      - key: CROPWISE_COOKIE_SECURE
+        value: "1"
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "30"
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: "30"
