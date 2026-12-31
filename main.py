@@ -11,7 +11,7 @@ from __future__ import annotations
 # - loads the repo-root ``.env`` (real environment variables win),
 # - trains the git-ignored ExtraTrees model bundle once on first boot when the
 #   host did not train it during the build,
-# - serves the single-file crop recommender at ``/`` and exposes ``app``,
+# - serves the single-file crop recommender at ``/simple`` and exposes ``app``,
 # - runs uvicorn when executed directly.
 #
 # Environment variables (read by ``src/cropwise/config.py`` / ``auth.py`` / ``api.py``):
@@ -57,23 +57,15 @@ _ensure_model()
 from cropwise.api import app  # noqa: E402
 
 
-@app.get("/")
-def root() -> FileResponse:
-    return FileResponse("index.html")
+# The full dashboard (web/index.html) is served at "/" by the StaticFiles mount
+# in api.py. The small single-file recommender stays available at "/simple".
+@app.get("/simple")
+def simple() -> FileResponse:
+    return FileResponse(ROOT / "index.html")
 
 
-# api.py mounts the legacy dashboard at "/" (StaticFiles(html=True)) when it is
-# imported. Starlette matches routes in order, so move the new root page ahead
-# of that mount; /app.js, /styles.css and /assets/* are still served by it.
-def _prioritize_root_route() -> None:
-    routes = app.router.routes
-    for index, route in enumerate(routes):
-        if getattr(route, "endpoint", None) is root:
-            routes.insert(0, routes.pop(index))
-            break
-
-
-_prioritize_root_route()
+# Routes match in order, so put /simple ahead of the catch-all static mount.
+app.router.routes.insert(0, app.router.routes.pop())
 
 
 if __name__ == "__main__":

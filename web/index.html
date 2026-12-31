@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerraHerd — Smart Crop &amp; Animal Farm Planner</title>
+  <meta name="description" content="TerraHerd: AI-based crop recommendation plus a livestock planner with yield, feed ration, vaccination timeline and expected profit." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b1511'/%3E%3Cpath d='M12 19V10' stroke='%2322c55e' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M12 12c0-3.5 2.5-6 7-6 0 4.2-2.8 6.6-7 6.6Z' fill='%2322c55e'/%3E%3Cpath d='M12 16c0-3-2-5-6-5 0 3.6 2.2 5.6 6 5.6Z' fill='%2316a34a'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- Looping pixel-farm footage, muted and fixed behind the dashboard. -->
+  <div class="bg" aria-hidden="true">
+    <video id="bgVideo" class="bg-video" autoplay muted loop playsinline preload="auto"
+           poster="assets/farm-poster.jpg" tabindex="-1" disablepictureinpicture>
+      <source src="assets/farm.mp4" type="video/mp4" />
+    </video>
+    <div class="bg-overlay"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <!-- New pixel emblem: glowing sun over neon terraces with a sprout. -->
+        <div class="mark" aria-hidden="true">
+          <span class="mark-aura"></span>
+          <svg class="mark-art" viewBox="0 0 48 48" width="42" height="42" shape-rendering="crispEdges">
+            <!-- arcade sparkle -->
+            <rect x="4" y="4" width="4" height="4" fill="#fde68a" />
+            <rect x="8" y="8" width="4" height="4" fill="#fbbf24" />
+            <!-- pixel sun -->
+            <g fill="#f59e0b">
+              <rect x="32" y="4" width="8" height="4" />
+              <rect x="28" y="8" width="4" height="8" />
+              <rect x="40" y="8" width="4" height="8" />
+              <rect x="32" y="16" width="8" height="4" />
+            </g>
+            <rect x="32" y="8" width="8" height="8" fill="#fde047" />
+            <rect x="32" y="8" width="4" height="4" fill="#fef9c3" />
+            <!-- sprout -->
+            <rect x="16" y="16" width="4" height="4" fill="#86efac" />
+            <rect x="16" y="20" width="4" height="4" fill="#4ade80" />
+            <rect x="16" y="24" width="4" height="4" fill="#4ade80" />
+            <rect x="16" y="28" width="4" height="4" fill="#22c55e" />
+            <rect x="16" y="32" width="4" height="4" fill="#22c55e" />
+            <rect x="20" y="12" width="8" height="4" fill="#4ade80" />
+            <rect x="20" y="16" width="4" height="4" fill="#22c55e" />
+            <rect x="4" y="20" width="8" height="4" fill="#22c55e" />
+            <rect x="8" y="24" width="4" height="4" fill="#16a34a" />
+            <rect x="12" y="20" width="4" height="4" fill="#86efac" />
+            <!-- neon terraces -->
+            <rect x="28" y="28" width="16" height="4" fill="#0e7490" />
+            <rect x="32" y="28" width="4" height="4" fill="#2dd4bf" />
+            <rect x="40" y="28" width="4" height="4" fill="#22d3ee" />
+            <rect x="20" y="32" width="24" height="4" fill="#16a34a" />
+            <rect x="24" y="32" width="4" height="4" fill="#4ade80" />
+            <rect x="32" y="32" width="4" height="4" fill="#22c55e" />
+            <rect x="40" y="32" width="4" height="4" fill="#4ade80" />
+            <rect x="12" y="36" width="32" height="4" fill="#15803d" />
+            <rect x="16" y="36" width="4" height="4" fill="#22c55e" />
+            <rect x="24" y="36" width="4" height="4" fill="#4ade80" />
+            <rect x="32" y="36" width="4" height="4" fill="#22c55e" />
+            <rect x="40" y="36" width="4" height="4" fill="#4ade80" />
+            <rect x="4" y="40" width="40" height="4" fill="#14532d" />
+            <rect x="8" y="40" width="4" height="4" fill="#34d399" />
+            <rect x="20" y="40" width="4" height="4" fill="#22c55e" />
+            <rect x="32" y="40" width="4" height="4" fill="#34d399" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-kicker" aria-hidden="true">
+            <i class="kicker-pip"></i><span data-i18n="brandKicker">Agri-tech arcade</span>
+          </span>
+          <h1><span class="brand-word">TerraHerd</span><span class="brand-cursor" aria-hidden="true">_</span></h1>
+          <p class="tagline">
+            <span data-i18n="tagline">Crop &amp; livestock planning with a soil-aware economic layer</span>
+            <span class="sep">|</span>
+            <span class="model-tag" id="modelBadge" data-i18n="loadingModel">loading model…</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Neon pixel-farm HUD strip (desktop only). -->
+      <div class="farm-banner" aria-hidden="true">
+        <svg viewBox="0 0 560 60" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+          <defs>
+            <linearGradient id="hdrSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#06151a" />
+              <stop offset="0.55" stop-color="#0b272a" />
+              <stop offset="1" stop-color="#0e382a" />
+            </linearGradient>
+            <radialGradient id="hdrSunGlow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#fde047" stop-opacity="0.6" />
+              <stop offset="1" stop-color="#fde047" stop-opacity="0" />
+            </radialGradient>
+            <filter id="hdrGlow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="2.4" />
+            </filter>
+          </defs>
+          <rect width="560" height="60" fill="url(#hdrSky)" />
+          <!-- pixel stars -->
+          <g fill="#99f6e4" opacity="0.8">
+            <rect x="18" y="10" width="2" height="2" />
+            <rect x="74" y="6" width="2" height="2" />
+            <rect x="118" y="14" width="2" height="2" />
+            <rect x="188" y="7" width="2" height="2" />
+            <rect x="242" y="15" width="2" height="2" />
+            <rect x="288" y="6" width="2" height="2" />
+            <rect x="404" y="10" width="2" height="2" />
+            <rect x="446" y="5" width="2" height="2" />
+          </g>
+          <g fill="#fde68a" opacity="0.7">
+            <rect x="44" y="18" width="2" height="2" />
+            <rect x="214" y="10" width="2" height="2" />
+            <rect x="328" y="12" width="2" height="2" />
+            <rect x="424" y="20" width="2" height="2" />
+          </g>
+          <!-- glowing gold sun -->
+          <circle cx="498" cy="18" r="26" fill="url(#hdrSunGlow)" />
+          <g filter="url(#hdrGlow)" opacity="0.75">
+            <rect x="488" y="8" width="20" height="20" fill="#f59e0b" />
+          </g>
+          <g fill="#fbbf24">
+            <rect x="490" y="10" width="16" height="16" />
+            <rect x="498" y="2" width="4" height="4" />
+            <rect x="498" y="30" width="4" height="4" />
+            <rect x="482" y="16" width="4" height="4" />
+            <rect x="510" y="16" width="4" height="4" />
+          </g>
+          <rect x="493" y="13" width="10" height="10" fill="#fde047" />
+          <rect x="496" y="16" width="4" height="4" fill="#fef9c3" />
+          <!-- distant hills -->
+          <polygon points="0,47 0,37 56,31 118,39 178,30 246,40 306,33 372,41 434,34 466,38 466,60 0,60" fill="#0d3437" />
+          <!-- nearer hills -->
+          <polygon points="0,60 0,46 70,41 140,48 214,41 296,49 380,42 458,49 520,43 560,47 560,60" fill="#114a37" />
+          <!-- fields -->
+          <rect x="0" y="46" width="560" height="14" fill="#0d422c" />
+          <polygon points="0,60 46,46 70,46 24,60" fill="#166534" />
+          <polygon points="30,60 64,46 86,46 52,60" fill="#22c55e" />
+          <polygon points="92,60 124,46 144,46 112,60" fill="#15803d" />
+          <polygon points="150,60 180,46 202,46 172,60" fill="#22c55e" />
+          <polygon points="208,60 236,46 256,46 228,60" fill="#166534" />
+          <polygon points="264,60 290,46 310,46 284,60" fill="#22c55e" />
+          <polygon points="318,60 342,46 362,46 338,60" fill="#15803d" />
+          <polygon points="372,60 394,46 414,46 392,60" fill="#22c55e" />
+          <polygon points="424,60 444,46 464,46 444,60" fill="#166534" />
+          <polygon points="474,60 492,46 514,46 496,60" fill="#22c55e" />
+          <polygon points="526,60 542,46 560,46 560,60" fill="#15803d" />
+          <!-- trees -->
+          <rect x="66" y="42" width="3" height="8" fill="#3b2a1a" />
+          <rect x="60" y="34" width="15" height="9" fill="#0f5132" />
+          <rect x="63" y="30" width="9" height="5" fill="#15803d" />
+          <rect x="62" y="36" width="5" height="3" fill="#22c55e" />
+          <rect x="196" y="40" width="3" height="9" fill="#3b2a1a" />
+          <rect x="190" y="32" width="15" height="9" fill="#0f5132" />
+          <rect x="193" y="28" width="9" height="5" fill="#15803d" />
+          <rect x="192" y="34" width="5" height="3" fill="#22c55e" />
+          <rect x="476" y="39" width="3" height="10" fill="#3b2a1a" />
+          <rect x="469" y="31" width="17" height="9" fill="#0f5132" />
+          <rect x="472" y="27" width="11" height="5" fill="#15803d" />
+          <rect x="471" y="34" width="6" height="3" fill="#22c55e" />
+          <!-- neon fence -->
+          <rect x="112" y="51" width="56" height="1.4" fill="#2dd4bf" opacity="0.65" />
+          <rect x="116" y="48" width="2" height="7" fill="#5eead4" opacity="0.75" />
+          <rect x="128" y="48" width="2" height="7" fill="#5eead4" opacity="0.75" />
+          <rect x="140" y="48" width="2" height="7" fill="#5eead4" opacity="0.75" />
+          <rect x="152" y="48" width="2" height="7" fill="#5eead4" opacity="0.75" />
+          <!-- windmill silhouette -->
+          <polygon points="342,51 346,32 354,32 358,51" fill="#1f3d3c" />
+          <polygon points="350,32 354,32 358,51 350,51" fill="#162f2f" />
+          <polygon points="344,32 350,25 356,32" fill="#3b2a1a" />
+          <rect x="349" y="17" width="2.4" height="9" fill="#a7f3d0" />
+          <rect x="349" y="37" width="2.4" height="9" fill="#a7f3d0" />
+          <rect x="339" y="31.6" width="9" height="2.4" fill="#a7f3d0" />
+          <rect x="352.4" y="31.6" width="9" height="2.4" fill="#a7f3d0" />
+          <rect x="341" y="23" width="2.4" height="2.4" fill="#5eead4" />
+          <rect x="356.4" y="23" width="2.4" height="2.4" fill="#5eead4" />
+          <rect x="341" y="40.4" width="2.4" height="2.4" fill="#5eead4" />
+          <rect x="356.4" y="40.4" width="2.4" height="2.4" fill="#5eead4" />
+          <rect x="347.8" y="30.4" width="4.6" height="4.6" fill="#f59e0b" />
+          <!-- farmhouse silhouette with lit windows -->
+          <rect x="420" y="30" width="4" height="8" fill="#3b2a1a" />
+          <rect x="394" y="40" width="36" height="11" fill="#132c2e" />
+          <rect x="416" y="40" width="14" height="11" fill="#0d2224" />
+          <polygon points="388,41 412,30 436,41" fill="#5b2a2a" />
+          <polygon points="412,30 436,41 421,41" fill="#421d20" />
+          <rect x="403" y="44" width="5" height="7" fill="#2a1c14" />
+          <rect x="412" y="43" width="7" height="5" fill="#fde047" />
+          <rect x="422" y="43" width="4" height="4" fill="#fbbf24" />
+          <circle cx="415.5" cy="45.5" r="7" fill="#fde047" opacity="0.22" filter="url(#hdrGlow)" />
+          <!-- neon irrigation channel + foreground edge -->
+          <rect x="0" y="54.5" width="560" height="1.2" fill="#38bdf8" opacity="0.6" />
+          <rect x="0" y="58.4" width="560" height="1.6" fill="#22c55e" opacity="0.75" />
+        </svg>
+      </div>
+
+      <!-- Round 10: 2-in-1 farm mode switcher. Both views share one ☰ menu. -->
+      <div class="view-switch" id="viewSwitch" role="tablist" aria-label="Farm mode"
+           data-i18n-aria="viewSwitchAria">
+        <button type="button" class="view-tab on" id="viewCrop" role="tab" aria-selected="true"
+                aria-controls="cropView" data-view="crop" tabindex="0">
+          <span class="view-emoji" aria-hidden="true">🌱</span>
+          <span data-i18n="viewCrop">Crop Farm</span>
+        </button>
+        <span class="view-divider" aria-hidden="true"></span>
+        <button type="button" class="view-tab" id="viewAnimal" role="tab" aria-selected="false"
+                aria-controls="animalView" data-view="animal" tabindex="-1">
+          <span class="view-emoji" aria-hidden="true">🐄</span>
+          <span data-i18n="viewAnimal">Animal Farm</span>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <!-- Sound and music controls live in the menu (☰), not in the banner. -->
+        <button id="menuBtn" class="hdr-btn icon-btn" type="button" aria-haspopup="true"
+                aria-expanded="false" aria-controls="appMenu" title="Open menu" aria-label="Open menu"
+                data-i18n-title="openMenu" data-i18n-aria="openMenu">
+          <span class="menu-led" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="square" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Profile, language, units, area, money, background, report, settings, help, about -->
+      <div id="appMenu" class="app-menu" role="menu" aria-label="TerraHerd menu" data-i18n-aria="menuAria" hidden></div>
+    </div>
+  </header>
+
+  <main class="layout" id="cropView" role="tabpanel" aria-labelledby="viewCrop">
+    <section class="panel" aria-labelledby="inputsTitle">
+      <div class="panel-head">
+        <h2 id="inputsTitle" data-i18n="panelTitle">Soil &amp; climate</h2>
+        <span class="hint" data-i18n="panelHint">Adjust a value to re-run</span>
+      </div>
+
+      <div class="presets" id="presets" role="group" aria-label="Presets" data-i18n-aria="presetsLabel"></div>
+
+      <form id="soilForm" autocomplete="off"></form>
+
+      <details class="advanced" open>
+        <summary>
+          <span class="adv-sum-title" data-i18n="econTitle">Economics &amp; rotation</span>
+          <span class="adv-count" id="advCount" hidden></span>
+          <span class="adv-caret" aria-hidden="true"></span>
+        </summary>
+        <div class="advanced-body" id="advancedBody">
+
+          <!-- Previous crop: custom dark listbox around the hidden native select
+               (keeps #previous_crop as the value source for state/accessibility). -->
+          <div class="adv-field adv-pick-field" data-adv-field="previous_crop">
+            <div class="crop-picker" id="prevCropPicker">
+              <span class="picker-thumb" aria-hidden="true">
+                <img id="prevCropImg" alt="" width="36" height="36" loading="lazy" decoding="async" hidden />
+                <span id="prevCropGhost" class="picker-ghost">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 19c0-8 5.5-13 14-14 .5 8.5-4.5 14.5-13 14.5" />
+                    <path d="M5 19c2.5-4 6-7.5 10.5-10" />
+                  </svg>
+                </span>
+              </span>
+              <span class="picker-body">
+                <label class="picker-label" for="previous_crop" data-i18n="previousCrop">Previous crop</label>
+                <select id="previous_crop" class="picker-native" tabindex="-1" aria-hidden="true"></select>
+                <button type="button" class="picker-btn" id="prevCropBtn" role="combobox"
+                        aria-haspopup="listbox" aria-expanded="false" aria-controls="prevCropList"
+                        aria-labelledby="prevCropPickerLabel prevCropBtnText">
+                  <span class="picker-label" id="prevCropPickerLabel" data-i18n="previousCrop" hidden>Previous crop</span>
+                  <span class="picker-value" id="prevCropBtnText">None</span>
+                </button>
+              </span>
+              <span class="picker-caret" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </span>
+              <div class="picker-pop" id="prevCropPop" hidden>
+                <ul class="picker-list" id="prevCropList" role="listbox"
+                    aria-labelledby="prevCropPickerLabel"></ul>
+              </div>
+            </div>
+            <div class="adv-pick-foot">
+              <p class="adv-hint" data-i18n="prevCropHint">Applies the crop-rotation factor to this season's ranking.</p>
+              <button type="button" class="add-custom-btn" id="addCropBtn" aria-haspopup="dialog">
+                <span data-i18n="customCropAdd">+ Add Crop</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="adv-field adv-slider" data-adv-field="irrigation_mm" style="--accent:#38bdf8">
+            <div class="adv-top">
+              <label for="irrigation_mm" data-i18n="plannedIrrigation">Planned irrigation</label>
+              <output id="irrigation_mm_out" for="irrigation_mm">0 mm</output>
+            </div>
+            <input type="range" id="irrigation_mm" data-adv="irrigation_mm" data-slider-sfx
+                   min="0" max="600" step="10" value="0" />
+          </div>
+
+          <!-- Round 12: plot size for the live Economics card, in the selected area unit. -->
+          <div class="adv-field adv-plot" data-adv-field="plot_size" style="--accent:#a78bfa">
+            <div class="adv-top">
+              <label for="plotSizeInput" data-i18n="plotSizeLabel">Plot size</label>
+              <output id="plotSizeOut" for="plotSizeInput">1 ha</output>
+            </div>
+            <div class="plot-size-row">
+              <input type="number" id="plotSizeInput" class="plot-size-input" inputmode="decimal"
+                     min="0.01" max="100000" step="0.01" value="1" />
+              <span class="plot-size-unit" id="plotSizeUnit">ha</span>
+              <span class="plot-size-hint" data-i18n="plotSizeHint">Area used by the economics card.</span>
+            </div>
+          </div>
+
+          <div class="adv-field adv-slider" data-adv-field="market_pressure" style="--accent:#eab308">
+            <div class="adv-top">
+              <label for="market_pressure" data-i18n="marketOutlook">Market outlook</label>
+              <output id="market_pressure_out" for="market_pressure">neutral</output>
+            </div>
+            <input type="range" id="market_pressure" data-adv="market_pressure" data-slider-sfx
+                   min="-1" max="1" step="0.1" value="0" />
+          </div>
+
+          <div class="adv-field adv-slider" data-adv-field="profit_weight" style="--accent:#22c55e">
+            <div class="adv-top">
+              <label for="profit_weight" data-i18n="rankingFocus">Ranking focus</label>
+              <output id="profit_weight_out" for="profit_weight">balanced</output>
+            </div>
+            <input type="range" id="profit_weight" data-adv="profit_weight" data-slider-sfx
+                   min="0" max="1" step="0.05" value="0.5" />
+            <div class="adv-ends">
+              <span data-i18n="focusAgronomy">agronomy first</span>
+              <span data-i18n="focusProfit">profit first</span>
+            </div>
+          </div>
+
+        </div>
+      </details>
+
+      <!-- Live summary of the economics / rotation settings applied to the ranking. -->
+      <div class="econ-applied" id="econApplied" aria-live="polite"></div>
+
+      <button type="button" id="runBtn" class="primary" data-i18n="recommendBtn">Recommend crops</button>
+      <button type="button" id="saveFarmBtn" class="ghost-btn farm-save-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 4.5h11l3 3V19.5H5V4.5Z" />
+          <path d="M8.5 4.5v5h7v-5" />
+          <path d="M8.5 19.5v-6h7v6" />
+        </svg>
+        <span data-i18n="farmSaveBtn">Save Current Farm</span>
+      </button>
+      <p class="farm-msg" id="farmMsg" role="status"></p>
+      <p class="error" id="error" role="alert" hidden></p>
+    </section>
+
+    <section class="results" aria-live="polite">
+      <div id="diagnosis" class="diagnosis"></div>
+      <!-- Round 9: side-by-side crop comparison + sowing & irrigation timeline. -->
+      <div id="insightDeck" class="insight-deck">
+        <section id="comparePanel" class="insight-panel compare-panel" aria-labelledby="compareTitle"></section>
+        <section id="timelinePanel" class="insight-panel timeline-panel" aria-labelledby="timelineTitle"></section>
+      </div>
+      <!-- Round 12: live farm economics (crop + livestock + synergy) and the 3-season rotation timeline. -->
+      <div id="farmDeck" class="farm-deck">
+        <section id="economicsPanel" class="insight-panel econ-panel" aria-labelledby="economicsTitle"></section>
+        <section id="rotationPanel" class="insight-panel rot-panel" aria-labelledby="rotationTitle"></section>
+      </div>
+      <div id="recommendations" class="cards"></div>
+    </section>
+  </main>
+
+  <!-- Round 10: Animal Farm view. Swaps in the livestock sliders and dark glass
+       cards; shares the header view switcher, ☰ menu, account and prefs. -->
+  <main class="layout animal-layout" id="animalView" role="tabpanel" aria-labelledby="viewAnimal" hidden>
+    <section class="panel animal-panel" aria-labelledby="animalInputsTitle">
+      <div class="panel-head">
+        <h2 id="animalInputsTitle" data-i18n="animalPanelTitle">Livestock &amp; shed</h2>
+        <span class="hint" data-i18n="panelHint">Adjust a value to re-run</span>
+      </div>
+
+      <div class="animal-picker" id="animalTypePicker" role="group" aria-label="Animal type"
+           data-i18n-aria="animalTypeLabel">
+        <button type="button" class="animal-type-btn on" data-animal-type="cow_buffalo" aria-pressed="true">
+          <span class="at-emoji" aria-hidden="true">🐄</span>
+          <span class="at-name" data-i18n="animalCowBuffalo">Cow / Buffalo</span>
+          <span class="at-sub" data-i18n="animalCowBuffaloSub">Dairy</span>
+        </button>
+        <button type="button" class="animal-type-btn" data-animal-type="poultry" aria-pressed="false">
+          <span class="at-emoji" aria-hidden="true">🐔</span>
+          <span class="at-name" data-i18n="animalPoultry">Poultry</span>
+          <span class="at-sub" data-i18n="animalPoultrySub">Layers</span>
+        </button>
+        <button type="button" class="animal-type-btn" data-animal-type="goat" aria-pressed="false">
+          <span class="at-emoji" aria-hidden="true">🐐</span>
+          <span class="at-name" data-i18n="animalGoat">Goat</span>
+          <span class="at-sub" data-i18n="animalGoatSub">Meat</span>
+        </button>
+      </div>
+      <div class="animal-add-row">
+        <button type="button" class="add-custom-btn" id="addAnimalBtn" aria-haspopup="dialog">
+          <span data-i18n="customAnimalAdd">+ Add Animal</span>
+        </button>
+      </div>
+
+      <form id="animalForm" autocomplete="off"></form>
+
+      <div class="econ-applied animal-applied" id="animalApplied" aria-live="polite"></div>
+
+      <button type="button" id="animalRunBtn" class="primary" data-i18n="animalRunBtn">Recommend livestock plan</button>
+      <button type="button" id="animalDrawerBtn" class="ghost-btn farm-save-btn" aria-haspopup="dialog"
+              aria-controls="animalDrawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 4.5h11l3 3V19.5H5V4.5Z" />
+          <path d="M8.5 4.5v5h7v-5" />
+          <path d="M8.5 19.5v-6h7v6" />
+        </svg>
+        <span data-i18n="animalDrawerBtn">Save / Load Animal Farm</span>
+      </button>
+      <p class="farm-msg" id="animalMsg" role="status"></p>
+      <p class="error" id="animalError" role="alert" hidden></p>
+    </section>
+
+    <section class="results animal-results" id="animalResults" aria-live="polite">
+      <div id="animalLock" class="animal-lock" hidden></div>
+      <div id="animalCards" class="animal-cards" hidden>
+        <!-- Dark glass cards: Yield & Net Profit, Daily Feed Ration, Vaccination Timeline. -->
+        <section id="animalProfitCard" class="animal-card profit-card" aria-labelledby="animalProfitTitle"></section>
+        <section id="animalFeedCard" class="animal-card feed-card" aria-labelledby="animalFeedTitle"></section>
+        <section id="animalVaxCard" class="animal-card vax-card" aria-labelledby="animalVaxTitle"></section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="metrics" id="metrics"></footer>
+
+  <!-- Slide-in drawer: save the current animal farm / load or delete saved ones. -->
+  <div class="drawer-backdrop" id="animalDrawerBackdrop" hidden></div>
+  <aside class="animal-drawer" id="animalDrawer" role="dialog" aria-modal="true"
+         aria-labelledby="animalDrawerTitle" hidden>
+    <div class="drawer-head">
+      <div class="drawer-titles">
+        <span class="drawer-kicker" data-i18n="animalDrawerKicker">Saved livestock</span>
+        <h2 id="animalDrawerTitle" data-i18n="animalDrawerTitle">Save / Load Animal Farm</h2>
+      </div>
+      <button type="button" class="dialog-close" id="animalDrawerClose" aria-label="Close drawer"
+              data-i18n-aria="animalDrawerClose">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="animalDrawerContent"></div>
+  </aside>
+
+  <!-- Shared modal for menu pages: account, settings, help, about. -->
+  <dialog id="infoDialog" class="info-dialog" aria-labelledby="infoTitle">
+    <div class="dialog-head">
+      <div class="dialog-ico" id="infoIcon" aria-hidden="true"></div>
+      <div class="dialog-titles">
+        <h2 id="infoTitle">Title</h2>
+        <p id="infoKicker" class="dialog-kicker"></p>
+      </div>
+      <button type="button" class="dialog-close" id="infoClose" aria-label="Close dialog" data-i18n-aria="closeDialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body" id="infoBody"></div>
+  </dialog>
+
+  <!-- Brief toast for tutorial / guided actions. -->
+  <div id="tourToast" class="tour-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ?v=13 busts stale browser caches after round 13: HttpOnly cookie sessions + CSRF, strong passwords, load-more lists and hardening. -->
+  <script src="sprites.js?v=13"></script>
+  <script src="sfx.js?v=13"></script>
+  <script src="i18n.js?v=13"></script>
+  <script src="i18n-hi.js?v=13"></script>
+  <script src="i18n-bn.js?v=13"></script>
+  <script src="i18n-mr.js?v=13"></script>
+  <script src="i18n-ta.js?v=13"></script>
+  <script src="i18n-te.js?v=13"></script>
+  <script src="i18n-gu.js?v=13"></script>
+  <script src="i18n-kn.js?v=13"></script>
+  <script src="i18n-es.js?v=13"></script>
+  <script src="i18n-fr.js?v=13"></script>
+  <script src="i18n-de.js?v=13"></script>
+  <script src="i18n-pt.js?v=13"></script>
+  <script src="i18n-it.js?v=13"></script>
+  <script src="i18n-nl.js?v=13"></script>
+  <script src="i18n-ru.js?v=13"></script>
+  <script src="i18n-ar.js?v=13"></script>
+  <script src="i18n-zh.js?v=13"></script>
+  <script src="i18n-ja.js?v=13"></script>
+  <script src="i18n-ko.js?v=13"></script>
+  <script src="i18n-tr.js?v=13"></script>
+  <script src="i18n-id.js?v=13"></script>
+  <script src="app.js?v=13"></script>
+  <script src="music.js?v=13"></script>
+</body>
+</html>
