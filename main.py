@@ -76,4 +76,10 @@ if __name__ == "__main__":
     except ValueError:
         port = 8000
     port = max(1, min(port, 65535))
-    uvicorn.run(app, host="0.0.0.0", port=port)
+    # proxy_headers=False: uvicorn's own default would otherwise trust
+    # X-Forwarded-For from any client connecting via loopback and rewrite the
+    # detected client address from it -- silently overriding this app's own,
+    # explicitly-gated CROPWISE_TRUST_PROXY check in cropwise.logging_config.
+    # client_ip(). Whether X-Forwarded-For is honoured must be decided in one
+    # place (that function); uvicorn must never do it behind the app's back.
+    uvicorn.run(app, host="0.0.0.0", port=port, proxy_headers=False)

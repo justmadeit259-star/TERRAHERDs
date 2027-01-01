@@ -11,4 +11,9 @@ if [ ! -f artifacts/model.joblib ]; then
   python -m cropwise.train
 fi
 
-exec uvicorn main:app --host 0.0.0.0 --port "${PORT:-8000}"
+# --no-proxy-headers: this app's own cropwise.logging_config.client_ip()
+# decides, via CROPWISE_TRUST_PROXY, whether X-Forwarded-For is honoured.
+# uvicorn's own default (trusting it from loopback) would silently override
+# that decision by rewriting the detected client address, which lets a
+# request from localhost spoof its way past per-IP rate limits and lockouts.
+exec uvicorn main:app --host 0.0.0.0 --port "${PORT:-8000}" --no-proxy-headers
